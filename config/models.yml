@@ -2,8 +2,10 @@
 # Code that calls the models must raise a clear error if a value is missing
 shared:
   embedding:
+    provider: <%= ENV.fetch("EMBEDDING_PROVIDER", "ollama") %> # ollama or nomic_atlas
     base_url: <%= ENV["EMBEDDING_BASE_URL"] %>
     model:    <%= ENV["EMBEDDING_MODEL"] %>
+    api_key:  <%= ENV["EMBEDDING_MODEL_API_KEY"] %> # needed for nomic_atlas only
   llm:
     base_url:       <%= ENV["LLM_BASE_URL"] %>
     model:          <%= ENV["LLM_MODEL"] %>

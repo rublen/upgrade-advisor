@@ -109,4 +109,65 @@ RSpec.describe Embedder do
       expect { response }.to raise_error "No prefixes defined for embedding model other-model"
     end
   end
+
+  context "with an unknown provider" do
+    before do
+      allow(Rails.application.config.x.models)
+        .to receive(:embedding).and_return({ provider: "openai", base_url: "url", model: "nomic-embed-text:v1.5" })
+    end
+
+    it "raises" do
+      expect { response }.to raise_error 'EMBEDDING_PROVIDER must be ollama or nomic_atlas, got "openai"'
+    end
+  end
+
+  describe "with the Nomic Atlas provider" do
+    let(:atlas_config) do
+      { provider: "nomic_atlas", base_url: "https://api-atlas.nomic.ai/v1", model: "nomic-embed-text-v1.5",
+        api_key: ENV.fetch("EMBEDDING_MODEL_API_KEY", "test-key") } # real key only needed to re-record the cassette
+    end
+    let(:atlas_url) { "https://api-atlas.nomic.ai/v1/embedding/text" }
+
+    before do
+      allow(Rails.application.config.x.models).to receive(:embedding).and_return(atlas_config)
+    end
+
+    it "embeds an array" do
+      VCR.use_cassette("embed array with nomic atlas") do
+        expect(response.map(&:size)).to eq [ 768, 768 ]
+      end
+    end
+
+    it "sends raw texts with the task type instead of prefixes, and the API key" do
+      stub = stub_request(:post, atlas_url)
+        .with(
+          headers: { "Authorization" => "Bearer #{atlas_config[:api_key]}" },
+          body: { model: "nomic-embed-text-v1.5", texts: [ "stars", "sun" ], task_type: "search_document",
+                  dimensionality: 768, long_text_mode: "truncate" }
+        )
+        .to_return(body: { embeddings: [ [ 0.1 ], [ 0.2 ] ] }.to_json)
+
+      expect(response).to eq [ [ 0.1 ], [ 0.2 ] ]
+      expect(stub).to have_been_requested
+    end
+
+    it "sends a single string as a list and uses search_query for queries" do
+      stub = stub_request(:post, atlas_url)
+        .with(body: hash_including("texts" => [ "sun" ], "task_type" => "search_query"))
+        .to_return(body: { embeddings: [ [ 0.1 ] ] }.to_json)
+
+      expect(described_class.call("sun", role: :query)).to eq [ [ 0.1 ] ]
+      expect(stub).to have_been_requested
+    end
+
+    it "raises for an unknown role" do
+      expect { described_class.call("sun", role: :unknown) }.to raise_error KeyError
+    end
+
+    it "raises without an API key" do
+      atlas_config[:api_key] = nil
+
+      expect { response }.to raise_error "EMBEDDING_MODEL_API_KEY is not set"
+    end
+  end
 end

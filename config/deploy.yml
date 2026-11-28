@@ -40,7 +40,13 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
+    - EMBEDDING_MODEL_API_KEY
   clear:
+    # Embeddings via the Nomic Atlas API (same model and vectors as nomic-embed-text:v1.5 in Ollama).
+    EMBEDDING_PROVIDER: nomic_atlas
+    EMBEDDING_BASE_URL: https://api-atlas.nomic.ai/v1
+    EMBEDDING_MODEL: nomic-embed-text-v1.5
+
     # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
     # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
