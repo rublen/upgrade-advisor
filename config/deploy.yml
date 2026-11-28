@@ -41,7 +41,13 @@ env:
   secret:
     - RAILS_MASTER_KEY
     - EMBEDDING_MODEL_API_KEY
+    - LLM_API_KEY
   clear:
+    # Answers via Groq's OpenAI-compatible API; both models support strict JSON schema (Generator::ANSWER_SCHEMA).
+    LLM_BASE_URL: https://api.groq.com/openai/v1
+    LLM_MODEL: openai/gpt-oss-20b
+    LLM_FALLBACK_MODEL: openai/gpt-oss-120b
+
     # Embeddings via the Nomic Atlas API (same model and vectors as nomic-embed-text:v1.5 in Ollama).
     EMBEDDING_PROVIDER: nomic_atlas
     EMBEDDING_BASE_URL: https://api-atlas.nomic.ai/v1
