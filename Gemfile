@@ -37,7 +37,7 @@ gem "kamal", require: false
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
 gem "thruster", require: false
 
-gem "faraday", "~> 2.15" # HTTP client library
+gem "faraday", "~> 2.16" # HTTP client library
 gem "neighbor", "~> 1.2" # Nearest neighbor and vector similarity search
 gem "json_schemer", "~> 2.5" # Validates LLM answers against a JSON Schema
 
